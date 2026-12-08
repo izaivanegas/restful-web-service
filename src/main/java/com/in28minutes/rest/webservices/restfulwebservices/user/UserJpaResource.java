@@ -19,6 +19,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 
@@ -80,7 +82,7 @@ public class UserJpaResource {
 
 
 
-    @GetMapping ("/jpa/users/{id}/posts")
+    @GetMapping ("/jpa/users/{id}/postsNative")
     public List<Post> getPostsFromUser(@PathVariable ("id") Integer id){
         List<PostWithUserDto> posts = userRepository.findByNameUsingNativeQuery2(id);
         posts.stream().forEach(post -> {
@@ -88,5 +90,20 @@ public class UserJpaResource {
         });
         return Arrays.asList(new Post());
     }
+
+    @GetMapping("/jpa/users/{id}/posts")
+    public List<Post> getMethodName(@PathVariable("id") Integer id) {
+
+
+        Optional<User> user = userRepository.findById(id);
+        if(!user.isPresent())
+            throw new UserNotFoundException("El usuario con el id "+id+" no fue encotrado");
+
+        List<Post> posts = userRepository.findPostsByUserId(user.get().getId());
+         
+
+        return posts;
+    }
+    
     
 }
