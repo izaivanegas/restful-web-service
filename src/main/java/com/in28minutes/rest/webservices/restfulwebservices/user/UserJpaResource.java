@@ -2,6 +2,7 @@ package com.in28minutes.rest.webservices.restfulwebservices.user;
 
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,9 +16,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import com.in28minutes.rest.webservices.restfulwebservices.UserRepository;
-
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -84,11 +82,11 @@ public class UserJpaResource {
 
     @GetMapping ("/jpa/users/{id}/posts")
     public List<Post> getPostsFromUser(@PathVariable ("id") Integer id){
-        List<Post> posts = userRepository.findByNameUsingNativeQuery(id);
+        List<PostProjection> posts = userRepository.findByNameUsingNativeQuery2(id);
         posts.stream().forEach(post -> {
-           System.out.println("Post id: " + post.getId() + ", description: " + post.getDescription() + ", user id: " + post.getUser());
+           System.out.println("Post id: " + post.getId() + ", description: " + post.getDescription() + ", user id: " + post.getUserId());
         });
-        return posts;
+        return Arrays.asList(new Post());
     }
     
 }
