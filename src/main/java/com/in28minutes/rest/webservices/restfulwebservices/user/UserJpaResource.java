@@ -30,10 +30,11 @@ public class UserJpaResource {
 
 
     private final UserRepository userRepository;
+    private final PostRepository postRepository;
 
-
-    public UserJpaResource(UserRepository userRepository) {
+    public UserJpaResource(UserRepository userRepository, PostRepository postRepository) {
         this.userRepository = userRepository;
+        this.postRepository = postRepository;
     }
   
     @GetMapping("/jpa/users")
@@ -100,10 +101,27 @@ public class UserJpaResource {
             throw new UserNotFoundException("El usuario con el id "+id+" no fue encotrado");
 
         List<Post> posts = userRepository.findPostsByUserId(user.get().getId());
-         
-
+        
         return posts;
     }
     
-    
+
+    @PostMapping("/jpa/users/{id}/posts")
+    public ResponseEntity<User> createPost(@PathVariable("id") Integer id, @Valid @RequestBody Post post){  
+        Optional<User> foundedUser = userRepository.findById(id);
+
+        if(!foundedUser.isPresent())
+            throw new UserNotFoundException("El usuario con el id "+id+" no fue encotrado");
+
+        post.setUser(foundedUser.get());
+        
+        Post savedPost = postRepository.save(post);
+
+     // Url del usuario creado
+     URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+             .path("/{id}")
+             .buildAndExpand(savedPost.getId())
+             .toUri();
+      return ResponseEntity.created(location).build();
+    }
 }
