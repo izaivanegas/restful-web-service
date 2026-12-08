@@ -25,9 +25,13 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 public List<Post> findByNameUsingNativeQuery(Integer userId);
   
 
-
-@Query(value = "select p.id as id, p.description as description, p.user_id as userId " +
-               "from user_details ud inner join post p on ud.id = p.user_id " +
-               "where ud.id = :userId", nativeQuery = true)
-List<PostProjection> findByNameUsingNativeQuery2(Integer userId);
+/**
+ * Consulta nativa para obtener los posts de un usuario específico utilizando una proyección.
+ * select p.id, p.description, p.user_id from user_details ud inner join post p on ud.id = p.user_id  where ud.id = 10001
+ * select p.id, p.description, p.user_id, ud.name, ud.date_of_birth from user_details ud inner join post p on ud.id = p.user_id  where ud.id = 10001
+ * @param userId
+ * @return
+ */
+@Query(value = "select p.id, p.description, p.user_id, ud.name, ud.date_of_birth from user_details ud inner join post p on ud.id = p.user_id  where ud.id = :userId", nativeQuery = true)
+List<PostWithUserDto> findByNameUsingNativeQuery2(Integer userId);
 }

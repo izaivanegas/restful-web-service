@@ -82,9 +82,9 @@ public class UserJpaResource {
 
     @GetMapping ("/jpa/users/{id}/posts")
     public List<Post> getPostsFromUser(@PathVariable ("id") Integer id){
-        List<PostProjection> posts = userRepository.findByNameUsingNativeQuery2(id);
+        List<PostWithUserDto> posts = userRepository.findByNameUsingNativeQuery2(id);
         posts.stream().forEach(post -> {
-           System.out.println("Post id: " + post.getId() + ", description: " + post.getDescription() + ", user id: " + post.getUserId());
+           System.out.println("Informacion: " + post);
         });
         return Arrays.asList(new Post());
     }
