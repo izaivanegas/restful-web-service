@@ -1,0 +1,94 @@
+package com.in28minutes.rest.webservices.restfulwebservices.user;
+
+
+import java.net.URI;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import com.in28minutes.rest.webservices.restfulwebservices.UserRepository;
+
+
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+
+
+
+@RestController 
+@Slf4j 
+public class UserJpaResource {
+
+
+    private final UserRepository userRepository;
+
+
+    public UserJpaResource(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+  
+    @GetMapping("/jpa/users")
+    public List<User> retrieveAllUsers(){
+        return userRepository.findAll();
+    }
+
+
+
+    @GetMapping("/jpa/users/{id}")
+    public EntityModel<User> retrieveUser(@PathVariable("id") Integer id){      
+        log.info("update user");  
+        Optional<User> user = userRepository.findById(id);
+       if(!user.isPresent())
+        throw new UserNotFoundException("El usuario con el id "+id+" no fue encotrado"); 
+       EntityModel<User> entityModel = EntityModel.of(user.get());
+       
+       WebMvcLinkBuilder link 
+       = WebMvcLinkBuilder.linkTo(WebMvcLinkBuilder.methodOn(this.getClass()).retrieveAllUsers());
+        entityModel.add(link.withRel("all-users"));
+       return entityModel;
+    
+    }
+
+    //Post
+    @PostMapping("/jpa/users")
+    public ResponseEntity<User> createUser(@Valid @RequestBody User user){    
+        log.info("nombre: " + user.getName());
+        log.info("fecha de nacimiento: " + user.getDateOfBirth());
+     userRepository.save(user);
+     // Url del usuario creado
+     URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+             .path("/{id}")
+             .buildAndExpand(user.getId())
+             .toUri();
+      return ResponseEntity.created(location).build();
+    }
+
+    @DeleteMapping ("/jpa/users/{id}")
+    public void deleteUser(@PathVariable ("id") Integer id){
+        User user = userRepository.findById(id).orElse(null);
+        if(user==null)
+         throw new UserNotFoundException("El usuario con el id "+id+" no fue encotrado"); 
+        userRepository.delete(user); 
+    }
+
+
+
+    @GetMapping ("/jpa/users/{id}/posts")
+    public List<Post> getPostsFromUser(@PathVariable ("id") Integer id){
+        List<Post> posts = userRepository.findByNameUsingNativeQuery(id);
+        posts.stream().forEach(post -> {
+           System.out.println("Post id: " + post.getId() + ", description: " + post.getDescription() + ", user id: " + post.getUser());
+        });
+        return posts;
+    }
+    
+}
